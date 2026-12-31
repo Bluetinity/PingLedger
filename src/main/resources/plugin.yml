@@ -1,0 +1,5 @@
+name: PingLedger
+version: '${version}'
+main: dev.pingledger.PingLedgerPlugin
+api-version: '26.3'
+description: Exports online player names and estimated latency to a local JSON file.

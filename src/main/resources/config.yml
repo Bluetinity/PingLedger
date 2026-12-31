@@ -1,0 +1,7 @@
+# Seconds between snapshots while the server is ticking (5–3600).
+update-interval-seconds: 30
+
+# Relative to this plugin's data directory, or an explicit absolute path.
+# Default location is plugins/PingLedger/pings.json.
+# Keep this outside webroots unless all players have agreed to public name/ping visibility.
+output-file: pings.json
