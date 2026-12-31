@@ -53,3 +53,7 @@ The ping is Minecraft/Paper's estimated application-layer latency, **not** a sep
 With JDK 25, run `./gradlew clean build` (Windows `gradlew.bat clean build`). Find the JAR in `build/libs/`. The build runs smoke tests for validation, snapshot immutability, deterministic JSON and file replacement. [CI builds](https://github.com/Bluetinity/PingLedger/actions/workflows/build.yml) are for development.
 
 For server testing, check file permissions, join with two players and disconnect one at a time. Verify each roster change, the periodic timestamp refresh and the empty snapshot after shutdown. Successful writes should produce no console messages.
+
+## Optional BlueMap panel
+
+[PingLedger-BlueMap](bluemap/README.md) is a separate companion JAR. It adds a collapsible online-player panel to BlueMap using the server-list sample as its visibility boundary. The core JAR works independently. Build just the core with `./gradlew :build`.

@@ -1,0 +1,6 @@
+name: PingLedger-BlueMap
+version: '${version}'
+api-version: '26.3'
+main: dev.pingledger.map.Companion
+depend: [BlueMap, PingLedger]
+description: Show sampled server-list players and recent ping on BlueMap.
