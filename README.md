@@ -1,26 +1,37 @@
 # PingLedger
 
-A small Paper plugin that exports online player names and estimated latency in milliseconds to a local JSON snapshot. It uses Paper's public `Player#getPing()` API, not console commands, log scraping, RCON, an HTTP server, or another plugin.
+[![Build](https://github.com/Bluetinity/PingLedger/actions/workflows/build.yml/badge.svg)](https://github.com/Bluetinity/PingLedger/actions/workflows/build.yml)
+[Latest release](https://github.com/Bluetinity/PingLedger/releases/latest) · [Report an issue](https://github.com/Bluetinity/PingLedger/issues) · [MIT license](LICENSE)
 
-## Compatibility
+PingLedger writes each online player's estimated ping in milliseconds to a local JSON file. Use it to feed a status page or monitoring script without opening a network port. Each snapshot replaces the previous one.
 
-- Target: Paper **26.3**, API build 278, Java 25.
-- Standard Paper scheduling, not Folia. Other versions and Folia are not tested.
+Tested on **Paper 26.3 build 278 with Java 25**. Other builds and Folia are untested.
 
-## Usage
+## Install
 
-1. Build with JDK 25 and the included Gradle wrapper (`./gradlew clean build`).
-2. Copy `build/libs/PingLedger-0.1.0.jar` into the server's `plugins/` directory and start/restart Paper.
-3. Edit `plugins/PingLedger/config.yml` if needed and restart normally. Default settings write `plugins/PingLedger/pings.json` every 30 seconds; join and quit trigger an additional snapshot on the next tick.
+1. Download the plugin JAR from [GitHub Releases](https://github.com/Bluetinity/PingLedger/releases/latest).
+2. Place it in the server's `plugins/` directory and restart Paper.
+3. Check `plugins/PingLedger/pings.json`. An empty server produces an empty `pings` object.
 
-Example output:
+## Configuration
+
+Paper creates `plugins/PingLedger/config.yml` on first start. Restart after editing.
+
+```yaml
+update-interval-seconds: 30
+output-file: pings.json
+```
+
+The interval accepts whole seconds from 5 to 3600 and follows server ticks. Joins and quits trigger an additional snapshot on the next tick. Relative paths stay under the plugin directory. An absolute path can point elsewhere. Use a dedicated JSON file outside the web root because PingLedger replaces it on every write.
+
+## Read the snapshot
 
 ```json
 {
   "timestamp": 1798670000,
   "pings": {
-    "ExamplePlayer": 42,
-    "AnotherPlayer": 123
+    "AnotherPlayer": 123,
+    "ExamplePlayer": 42
   }
 }
 ```
@@ -37,6 +48,8 @@ The ping is Minecraft/Paper's estimated application-layer latency, **not** a sep
 - File I/O is off-thread. Bukkit state is collected on the main server thread; writes use a bounded, single-worker queue and a same-directory temporary file, with an atomic replacement where supported. Successful periodic exports are silent. Failures are reported once per consecutive failure episode.
 - No BlueMap dependency: any local consumer can read the JSON. For map integration, keep a separate authoritative status query for zero-player/paused/offline conditions and merge only fresh pings for current names.
 
-## Tests
+## Build and test
 
-`./gradlew check` runs a dependency-free smoke test for name and latency validation, snapshot immutability, deterministic JSON and file replacement/cleanup. It does not start a Minecraft server. For server acceptance testing, verify join, quit, empty-server pause, restart, output permissions and lack of recurring console entries.
+With JDK 25, run `./gradlew clean build` (Windows `gradlew.bat clean build`). Find the JAR in `build/libs/`. The build runs smoke tests for validation, snapshot immutability, deterministic JSON and file replacement. [CI builds](https://github.com/Bluetinity/PingLedger/actions/workflows/build.yml) are for development.
+
+For server testing, check file permissions, join with two players and disconnect one at a time. Verify each roster change, the periodic timestamp refresh and the empty snapshot after shutdown. Successful writes should produce no console messages.

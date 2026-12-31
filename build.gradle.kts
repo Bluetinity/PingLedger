@@ -36,3 +36,5 @@ val smokeTest by tasks.registering(JavaExec::class) {
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) })
 }
 tasks.check { dependsOn(smokeTest) }
+
+tasks.jar { from("LICENSE") { into("META-INF") } }
